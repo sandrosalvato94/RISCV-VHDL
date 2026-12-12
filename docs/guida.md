@@ -502,6 +502,13 @@ Rispetto al VHDL-93 visto in università, alcune comodità che useremo:
 | Flusso | ASIC con soli strumenti open source |
 | Stile RTL | misto: comportamentale di default, strutturale per i blocchi scelti |
 | Memorie | lettura sincrona, fuori dal core |
+| Workflow git | GitFlow locale (`main`, `develop`, `feature/*`, `release/*`, `hotfix/*`), merge `--no-ff`, niente PR |
+| Lingua | commit, codice e documentazione tecnica in inglese; questa guida in italiano |
+| Libreria di porte (`gates_lib`) | una entity per operatore N ingressi → 1 uscita (AND, OR, XOR, NAND, NOR, XNOR) |
+| ↳ struttura | piramide di porte a 2 ingressi, costruita in modo iterativo (`generate` per livello) |
+| ↳ NAND/NOR/XNOR | piramide AND/OR/XOR + NOT finale |
+| ↳ organizzazione | libreria VHDL separata `gates_lib` in `rtl/lib/gates/` |
+| ↳ verifica | testbench esaustivo (tutte le 2^N combinazioni, N = 1..12) |
 
 ### Aperte (le discutiamo una alla volta)
 

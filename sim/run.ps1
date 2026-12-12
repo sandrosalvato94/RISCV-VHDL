@@ -17,20 +17,27 @@ $Root  = Split-Path -Parent $PSScriptRoot
 $Build = Join-Path $PSScriptRoot 'build'
 New-Item -ItemType Directory -Force $Build | Out-Null
 
-# Compilation order: packages first, then RTL, then testbenches.
+# sources.f lists files in compilation order, one per line: "<library> <path>".
+# Every library is stored in sim/build; -P makes them visible to each other.
 $Sources = @(Get-Content (Join-Path $PSScriptRoot 'sources.f') |
   Where-Object { $_ -match '\S' -and $_ -notmatch '^\s*#' } |
-  ForEach-Object { Join-Path $Root $_.Trim() })
+  ForEach-Object {
+    $Fields = -split $_
+    if ($Fields.Count -ne 2) { throw "sources.f: expected '<library> <path>', got '$_'" }
+    [pscustomobject]@{ Lib = $Fields[0]; Path = Join-Path $Root $Fields[1] }
+  })
 
-$GhdlOpts = @('--std=08', "--workdir=$Build")
+$GhdlOpts = @('--std=08', "--workdir=$Build", "-P$Build")
 
 if (-not (Get-Command ghdl -ErrorAction SilentlyContinue)) {
   throw "ghdl not found in PATH (install with: winget install ghdl.ghdl.ucrt64.mcode)"
 }
 
 Write-Host "== Analysis ($($Sources.Count) files)"
-& ghdl -a @GhdlOpts @Sources
-if ($LASTEXITCODE -ne 0) { throw "Analysis failed" }
+foreach ($s in $Sources) {
+  & ghdl -a @GhdlOpts "--work=$($s.Lib)" $s.Path
+  if ($LASTEXITCODE -ne 0) { throw "Analysis failed: $($s.Path)" }
+}
 
 if (-not $Tb) {
   $Tb = @(Get-ChildItem (Join-Path $Root 'tb') -Recurse -Filter 'tb_*.vhd' |

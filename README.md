@@ -13,6 +13,7 @@ prediction, but with the RISC-V ISA, modern VHDL and automated tests.
 
 | Block                          | Status        |
 |--------------------------------|---------------|
+| `gates_lib` (N-input logic gates) | ✅ done + exhaustive testbench |
 | `rv_pkg` (ISA constants)       | 📝 draft      |
 | ALU                            | ⏳ to be redesigned |
 | Register file                  | ⏳            |
@@ -31,6 +32,7 @@ Roadmap: [docs/architecture.md](docs/architecture.md).
 ## Repository layout
 
 ```
+rtl/lib/     reusable building-block libraries (rtl/lib/gates -> VHDL library gates_lib)
 rtl/pkg/     shared packages (ISA constants, types)
 rtl/core/    core blocks (pipeline stages and their sub-blocks)
 rtl/mem/     instruction/data memory models for simulation
@@ -63,8 +65,18 @@ From the repository root, in PowerShell:
 
 Every testbench is self-checking: it prints `PASS` or stops with an error, and
 the script exits with a non-zero code if any test fails. To add a file, list it
-in `sim/sources.f` in compilation order; testbenches matching
-`tb/**/tb_*.vhd` are discovered automatically.
+in `sim/sources.f` in compilation order as `<library> <path>` (e.g.
+`gates_lib rtl/lib/gates/and_n.vhd`, `work rtl/pkg/rv_pkg.vhd`); testbenches
+matching `tb/**/tb_*.vhd` are discovered automatically.
+
+## gates_lib
+
+Library of N-input, 1-output logic gates, each built as a pyramid (binary tree)
+of 2-input gates: `and_n`, `or_n`, `xor_n`, `nand_n`, `nor_n`, `xnor_n`
+(generic `N`, ports `a_i(N-1 downto 0)` and `y_o`). An N-input pyramid uses
+N-1 two-input gates on clog2(N) levels; NAND/NOR/XNOR are the AND/OR/XOR
+pyramid followed by an inverter. Leaf primitives: `and2`, `or2`, `xor2`, `inv`.
+Use it with `library gates_lib;` and `entity gates_lib.and_n generic map (N => ...)`.
 
 ## Development workflow
 
