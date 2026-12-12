@@ -69,6 +69,21 @@ in `sim/sources.f` in compilation order as `<library> <path>` (e.g.
 `gates_lib rtl/lib/gates/and_n.vhd`, `work rtl/pkg/rv_pkg.vhd`); testbenches
 matching `tb/**/tb_*.vhd` are discovered automatically.
 
+## RTL schematic (Quartus RTL Viewer)
+
+With Quartus II installed (tested with 13.0 SP1 Web Edition), one command
+builds a project for any RTL entity, runs Analysis & Elaboration and opens the
+Quartus GUI; then use *Tools > Netlist Viewers > RTL Viewer*:
+
+```powershell
+.\tools\quartus\rtl_view.ps1 -Top nand_n -N 5            # entity + generic N
+.\tools\quartus\rtl_view.ps1 -Top xor_n -N 12 -NoGui     # elaborate only
+```
+
+Sources and libraries come from `sim/sources.f` (testbenches excluded); the
+project is generated in `sim/build/quartus/` and is not versioned. Quartus is
+found through `QUARTUS_ROOTDIR` (set by its installer) or `-QuartusRoot`.
+
 ## gates_lib
 
 Library of N-input, 1-output logic gates, each built as a pyramid (binary tree)
