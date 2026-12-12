@@ -1,0 +1,17 @@
+# Output di simulazione
+sim/build/
+*.cf
+*.o
+*.ghw
+*.vcd
+*.fst
+
+# Output della toolchain RISC-V
+*.elf
+*.map
+*.dis
+
+# Editor / OS
+*~
+.vscode/
+Thumbs.db
