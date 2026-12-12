@@ -23,7 +23,8 @@ prediction, ma con ISA RISC-V, codice VHDL moderno e test automatici.
 | Unità M (mul/div)              | ⏳            |
 | Branch prediction              | ⏳            |
 
-Roadmap e scelte di progetto: [docs/architecture.md](docs/architecture.md).
+Per iniziare: [docs/guida.md](docs/guida.md), guida di riferimento a concetti,
+strumenti e decisioni del progetto. Roadmap: [docs/architecture.md](docs/architecture.md).
 
 ## Struttura
 
