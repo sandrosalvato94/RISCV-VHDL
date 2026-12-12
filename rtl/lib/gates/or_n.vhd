@@ -1,8 +1,8 @@
 --------------------------------------------------------------------------------
--- or_n: N-input OR built as a pyramid of or2 gates.
+-- or_n: N-input OR built as a pyramid of gate_or2 gates.
 --
 --   Level 0 holds the inputs; every level halves the number of nodes by
---   pairing adjacent ones in or2 gates; an unpaired last node passes through.
+--   pairing adjacent ones in gate_or2 gates; an unpaired last node passes through.
 --   Gates: N-1. Levels (logic depth): clog2(N). N = 1 gives y_o = a_i(0).
 --
 --   Example, N = 5:   a0 a1 a2 a3 a4
@@ -49,7 +49,7 @@ begin
   begin
 
     gen_pair : for j in 0 to W / 2 - 1 generate
-      u_gate : entity work.or2
+      u_gate : entity work.gate_or2
         port map (
           a_i => node(CUR + 2 * j),
           b_i => node(CUR + 2 * j + 1),

@@ -3,7 +3,7 @@
 --
 --   A pyramid of 2-input XNOR gates would NOT compute an N-input XNOR
 --   (every level would invert again), hence the final inverter.
---   Gates: N-1 xor2 + 1 inv. Levels (logic depth): clog2(N) + 1.
+--   Gates: N-1 gate_xor2 + 1 gate_inv. Levels (logic depth): clog2(N) + 1.
 --------------------------------------------------------------------------------
 library ieee;
 use ieee.std_logic_1164.all;
@@ -26,7 +26,7 @@ begin
     generic map (N => N)
     port map (a_i => a_i, y_o => xor_y);
 
-  u_inv : entity work.inv
+  u_inv : entity work.gate_inv
     port map (a_i => xor_y, y_o => y_o);
 
 end architecture structural;

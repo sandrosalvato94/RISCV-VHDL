@@ -3,7 +3,7 @@
 --
 --   A pyramid of 2-input NOR gates would NOT compute an N-input NOR
 --   (every level would invert again), hence the final inverter.
---   Gates: N-1 or2 + 1 inv. Levels (logic depth): clog2(N) + 1.
+--   Gates: N-1 gate_or2 + 1 gate_inv. Levels (logic depth): clog2(N) + 1.
 --------------------------------------------------------------------------------
 library ieee;
 use ieee.std_logic_1164.all;
@@ -26,7 +26,7 @@ begin
     generic map (N => N)
     port map (a_i => a_i, y_o => or_y);
 
-  u_inv : entity work.inv
+  u_inv : entity work.gate_inv
     port map (a_i => or_y, y_o => y_o);
 
 end architecture structural;
