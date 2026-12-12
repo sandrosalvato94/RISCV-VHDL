@@ -75,7 +75,9 @@ Library of N-input, 1-output logic gates, each built as a pyramid (binary tree)
 of 2-input gates: `and_n`, `or_n`, `xor_n`, `nand_n`, `nor_n`, `xnor_n`
 (generic `N`, ports `a_i(N-1 downto 0)` and `y_o`). An N-input pyramid uses
 N-1 two-input gates on clog2(N) levels; NAND/NOR/XNOR are the AND/OR/XOR
-pyramid followed by an inverter. Leaf primitives: `and2`, `or2`, `xor2`, `inv`.
+pyramid followed by an inverter. Leaf primitives: `gate_and2`, `gate_or2`,
+`gate_xor2`, `gate_inv` (the `gate_` prefix avoids clashes with vendor
+primitive names such as Quartus `AND2`, `OR2`, `INV`).
 Use it with `library gates_lib;` and `entity gates_lib.and_n generic map (N => ...)`.
 
 ## Development workflow
