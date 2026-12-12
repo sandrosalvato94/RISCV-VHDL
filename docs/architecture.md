@@ -1,19 +1,27 @@
-# Architettura e roadmap
+# Architecture and roadmap
 
-## Scelte di progetto
+The authoritative list of decisions taken (and still open) is the table at the
+end of [guida.md](guida.md). This document describes the planned architecture;
+items marked *(proposed)* have not been discussed yet.
 
-| Tema            | Scelta |
-|-----------------|--------|
-| ISA             | RISC-V RV32IM (base intera 32 bit + moltiplicazione/divisione) |
-| Microarchitettura | Pipeline in-order a 5 stadi: IF, ID, EX, MEM, WB |
-| Linguaggio      | VHDL-2008 |
-| Simulatore      | GHDL (+ GTKWave per le forme d'onda) |
-| Programmi di test | Toolchain GNU RISC-V (`riscv-none-elf-gcc`, asm e C) → ELF → `.hex` |
+## Design choices
 
-Fuori dall'ambito iniziale: modalità privilegiate, CSR completi, interrupt,
-cache, MMU. `ECALL`/`EBREAK` verranno usati solo per fermare la simulazione.
+| Topic             | Choice |
+|-------------------|--------|
+| ISA               | RISC-V RV32IM (32-bit integer base + multiply/divide) |
+| Microarchitecture | In-order 5-stage pipeline: IF, ID, EX, MEM, WB |
+| Language          | VHDL-2008 (only constructs synthesizable by `ghdl --synth`) |
+| Simulator         | GHDL (+ GTKWave for waveforms) |
+| Test programs     | GNU RISC-V toolchain (`riscv-none-elf-gcc`, asm and C) → ELF → `.hex` |
+| Implementation    | Open-source ASIC flow (Yosys + GHDL plugin, OpenROAD / OpenLane) |
+| RTL style         | Mixed: behavioral by default, structural for selected blocks |
+| Memories          | Synchronous read, outside the core |
 
-## Pipeline prevista
+Out of the initial scope *(proposed)*: privileged modes, full CSR support,
+interrupts, caches, MMU. `ECALL`/`EBREAK` would only be used to stop the
+simulation.
+
+## Planned pipeline
 
 ```
  IF ──► ID ──► EX ──► MEM ──► WB
@@ -22,35 +30,35 @@ cache, MMU. `ECALL`/`EBREAK` verranno usati solo per fermare la simulazione.
         imm gen branch DMEM
 ```
 
-- **Forwarding** EX/MEM → EX e MEM/WB → EX per gli operandi della ALU.
-- **Hazard detection**: stall di un ciclo sul caso load-use; stall durante
-  le operazioni multiciclo di divisione.
-- **Branch**: inizialmente risolti in EX con flush di IF/ID (predizione
-  statica "not taken"); in seguito BTB + contatori a 2 bit, come nel vecchio
+- **Forwarding** EX/MEM → EX and MEM/WB → EX for the ALU operands.
+- **Hazard detection**: one-cycle stall on load-use; stall during multi-cycle
+  divide operations.
+- **Branches** *(proposed)*: initially resolved in EX with an IF/ID flush
+  (static "not taken" prediction); later a BTB + 2-bit counters, as in the old
   MyDLX.
-- **Memorie**: IMEM e DMEM separate (Harvard), sincrone, inizializzate da file
-  `.hex` per la simulazione.
+- **Memories**: separate IMEM and DMEM (Harvard), synchronous, initialized from
+  `.hex` files in simulation.
 
-## Ordine di sviluppo
+## Development order *(proposed)*
 
-1. `rv_pkg` (costanti ISA) — bozza, da rivedere
-2. ALU — da riprogettare insieme
-3. Register file 32×32 (x0 cablato a zero, 2 letture + 1 scrittura, write-first)
-4. Generatore di immediati (formati I, S, B, U, J)
+1. `rv_pkg` (ISA constants) — draft, to be reviewed
+2. ALU — to be redesigned together
+3. Register file 32×32 (x0 hard-wired to zero, 2 read + 1 write ports)
+4. Immediate generator (I, S, B, U, J formats)
 5. Decoder / control unit
-6. Memorie IMEM/DMEM con caricamento da `.hex`; tool ELF → `.hex`
-7. Core a 5 stadi senza hazard (programmi con NOP) + testbench di sistema
-8. Forwarding e hazard detection
-9. Unità M: moltiplicatore e divisore multiciclo
-10. Branch prediction (BTB + contatori saturanti)
-11. Compliance con i test ufficiali [riscv-arch-test](https://github.com/riscv-non-isa/riscv-arch-test)
+6. IMEM/DMEM models loaded from `.hex`; ELF → `.hex` tool
+7. 5-stage core without hazard handling (programs padded with NOPs) + system testbench
+8. Forwarding and hazard detection
+9. M unit: multi-cycle multiplier and divider
+10. Branch prediction (BTB + saturating counters)
+11. Compliance with the official [riscv-arch-test](https://github.com/riscv-non-isa/riscv-arch-test) suite
 
-## Strategia di test
+## Test strategy
 
-- **Unit test**: un testbench self-checking per ogni blocco in `tb/unit/`,
-  con vettori diretti (casi limite scritti a mano) e test casuali confrontati
-  con un modello di riferimento scritto indipendentemente dall'RTL.
-- **Test di sistema** (`tb/system/`): il core esegue un programma; al termine
-  il testbench controlla i registri o una "firma" scritta in memoria.
-- Tutto si lancia con `.\sim\run.ps1`, che esce con errore se un test fallisce
-  (utilizzabile anche in una CI GitHub Actions in futuro).
+- **Unit tests**: one self-checking testbench per block in `tb/unit/`, with
+  directed vectors (hand-written corner cases) and random tests checked
+  against a reference model written independently of the RTL.
+- **System tests** (`tb/system/`): the core runs a program; at the end the
+  testbench checks the registers or a "signature" written to memory.
+- Everything runs through `.\sim\run.ps1`, which exits with an error if any
+  test fails (usable in a GitHub Actions CI later on).

@@ -1,65 +1,74 @@
 # RISCV-VHDL
 
-Core RISC-V **RV32IM** a pipeline a 5 stadi (IF / ID / EX / MEM / WB), scritto in
-**VHDL-2008** e simulato con **GHDL** + **GTKWave**.
+A 5-stage pipelined (IF / ID / EX / MEM / WB) **RV32IM** RISC-V core, written in
+**VHDL-2008** and simulated with **GHDL** + **GTKWave**, targeting an
+open-source ASIC flow.
 
-Il progetto riparte da zero prendendo come riferimento il vecchio progetto
-universitario [MyDLX](https://github.com/sandrosalvato94/MyDLX) (DLX, Politecnico
-di Torino): stessa idea di datapath a pipeline con forwarding e branch
-prediction, ma con ISA RISC-V, codice VHDL moderno e test automatici.
+The project starts from scratch, using the author's old university project
+[MyDLX](https://github.com/sandrosalvato94/MyDLX) (DLX, Politecnico di Torino)
+as a reference: same idea of a pipelined datapath with forwarding and branch
+prediction, but with the RISC-V ISA, modern VHDL and automated tests.
 
-## Stato
+## Status
 
-| Blocco                         | Stato         |
+| Block                          | Status        |
 |--------------------------------|---------------|
-| `rv_pkg` (costanti / ISA)      | 📝 bozza      |
-| ALU                            | ⏳ da riprogettare |
-| Register file                  | ⏳ prossimo   |
-| Generatore immediati           | ⏳            |
+| `rv_pkg` (ISA constants)       | 📝 draft      |
+| ALU                            | ⏳ to be redesigned |
+| Register file                  | ⏳            |
+| Immediate generator            | ⏳            |
 | Decoder / control unit         | ⏳            |
-| Memorie istruzioni / dati      | ⏳            |
-| Pipeline a 5 stadi             | ⏳            |
+| Instruction / data memories    | ⏳            |
+| 5-stage pipeline               | ⏳            |
 | Forwarding + hazard detection  | ⏳            |
-| Unità M (mul/div)              | ⏳            |
+| M unit (mul/div)               | ⏳            |
 | Branch prediction              | ⏳            |
 
-Per iniziare: [docs/guida.md](docs/guida.md), guida di riferimento a concetti,
-strumenti e decisioni del progetto. Roadmap: [docs/architecture.md](docs/architecture.md).
+Getting started: [docs/guida.md](docs/guida.md) (in Italian) is the reference
+guide to the concepts, tools and design decisions of the project.
+Roadmap: [docs/architecture.md](docs/architecture.md).
 
-## Struttura
+## Repository layout
 
 ```
-rtl/pkg/     package condivisi (costanti ISA, tipi)
-rtl/core/    blocchi del core (stadi della pipeline e loro sotto-blocchi)
-rtl/mem/     memorie istruzioni/dati per la simulazione
-tb/unit/     testbench self-checking dei singoli blocchi
-tb/system/   testbench del core completo con programmi reali
-sim/         script di simulazione (run.ps1) e lista sorgenti (sources.f)
-programs/    programmi di test (asm / C) e immagini di memoria .hex
-tools/       script di supporto (es. conversione ELF -> .hex)
-docs/        documentazione
+rtl/pkg/     shared packages (ISA constants, types)
+rtl/core/    core blocks (pipeline stages and their sub-blocks)
+rtl/mem/     instruction/data memory models for simulation
+tb/unit/     self-checking testbenches for individual blocks
+tb/system/   full-core testbenches running real programs
+sim/         simulation script (run.ps1) and source list (sources.f)
+programs/    test programs (asm / C) and .hex memory images
+tools/       helper scripts (e.g. ELF -> .hex conversion)
+docs/        documentation
 ```
 
-## Requisiti
+## Requirements
 
-- [GHDL](https://github.com/ghdl/ghdl) ≥ 4 (testato con 6.0.0):
+- [GHDL](https://github.com/ghdl/ghdl) ≥ 4 (tested with 6.0.0):
   ```powershell
   winget install ghdl.ghdl.ucrt64.mcode
   ```
-- GTKWave (facoltativo, per le forme d'onda), Python 3 e la toolchain GNU RISC-V
-  (`riscv-none-elf-gcc`) serviranno dai passi successivi.
+- GTKWave (optional, for waveforms), Python 3 and the GNU RISC-V toolchain
+  (`riscv-none-elf-gcc`) will be needed in later steps.
 
-## Simulazione
+## Simulation
 
-Dalla radice del repo, in PowerShell:
+From the repository root, in PowerShell:
 
 ```powershell
-.\sim\run.ps1                    # compila tutto e lancia tutti i testbench
-.\sim\run.ps1 -Tb tb_nome        # un solo testbench
-.\sim\run.ps1 -Tb tb_nome -Wave  # salva anche sim\build\tb_nome.ghw per GTKWave
+.\sim\run.ps1                    # compile everything and run all testbenches
+.\sim\run.ps1 -Tb tb_name        # run a single testbench
+.\sim\run.ps1 -Tb tb_name -Wave  # also dump sim\build\tb_name.ghw for GTKWave
 ```
 
-Ogni testbench è self-checking: stampa `PASS` oppure termina con errore, e lo
-script esce con codice diverso da 0 se un test fallisce. Per aggiungere un file
-basta inserirlo in `sim/sources.f` nell'ordine di compilazione; i testbench
-`tb/**/tb_*.vhd` vengono trovati automaticamente.
+Every testbench is self-checking: it prints `PASS` or stops with an error, and
+the script exits with a non-zero code if any test fails. To add a file, list it
+in `sim/sources.f` in compilation order; testbenches matching
+`tb/**/tb_*.vhd` are discovered automatically.
+
+## Development workflow
+
+GitFlow: `main` holds tagged releases only, `develop` is the integration
+branch, work happens on `feature/*` branches merged into `develop` with
+`git merge --no-ff`; `release/*` and `hotfix/*` branches are used when needed.
+Commit messages are written in English.
