@@ -81,21 +81,4 @@ package rv_pkg is
   constant F7_ALT     : funct7_t := "0100000";  -- SUB, SRA, SRAI
   constant F7_MULDIV  : funct7_t := "0000001";
 
-  ------------------------------------------------------------------------------
-  -- Operazioni della ALU (RV32I). Le operazioni M sono in un'unita' separata.
-  ------------------------------------------------------------------------------
-  type alu_op_t is (
-    ALU_ADD,     -- a + b
-    ALU_SUB,     -- a - b
-    ALU_SLL,     -- a << b[4:0]
-    ALU_SLT,     -- (signed a < signed b) ? 1 : 0
-    ALU_SLTU,    -- (unsigned a < unsigned b) ? 1 : 0
-    ALU_XOR,     -- a xor b
-    ALU_SRL,     -- a >> b[4:0] (logico)
-    ALU_SRA,     -- a >> b[4:0] (aritmetico)
-    ALU_OR,      -- a or b
-    ALU_AND,     -- a and b
-    ALU_PASS_B   -- b (usata per LUI)
-  );
-
 end package rv_pkg;

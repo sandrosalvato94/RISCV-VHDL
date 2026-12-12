@@ -12,8 +12,8 @@ prediction, ma con ISA RISC-V, codice VHDL moderno e test automatici.
 
 | Blocco                         | Stato         |
 |--------------------------------|---------------|
-| `rv_pkg` (costanti / ISA)      | ✅ fatto      |
-| ALU RV32I                      | ✅ fatto + testbench |
+| `rv_pkg` (costanti / ISA)      | 📝 bozza      |
+| ALU                            | ⏳ da riprogettare |
 | Register file                  | ⏳ prossimo   |
 | Generatore immediati           | ⏳            |
 | Decoder / control unit         | ⏳            |
@@ -30,7 +30,7 @@ strumenti e decisioni del progetto. Roadmap: [docs/architecture.md](docs/archite
 
 ```
 rtl/pkg/     package condivisi (costanti ISA, tipi)
-rtl/core/    blocchi del core (ALU, register file, stadi della pipeline, ...)
+rtl/core/    blocchi del core (stadi della pipeline e loro sotto-blocchi)
 rtl/mem/     memorie istruzioni/dati per la simulazione
 tb/unit/     testbench self-checking dei singoli blocchi
 tb/system/   testbench del core completo con programmi reali
@@ -55,8 +55,8 @@ Dalla radice del repo, in PowerShell:
 
 ```powershell
 .\sim\run.ps1                    # compila tutto e lancia tutti i testbench
-.\sim\run.ps1 -Tb tb_alu         # un solo testbench
-.\sim\run.ps1 -Tb tb_alu -Wave   # salva anche sim\build\tb_alu.ghw per GTKWave
+.\sim\run.ps1 -Tb tb_nome        # un solo testbench
+.\sim\run.ps1 -Tb tb_nome -Wave  # salva anche sim\build\tb_nome.ghw per GTKWave
 ```
 
 Ogni testbench è self-checking: stampa `PASS` oppure termina con errore, e lo

@@ -4,8 +4,8 @@
 
 .EXAMPLE
   .\sim\run.ps1                 # tutti i testbench
-  .\sim\run.ps1 -Tb tb_alu      # un solo testbench
-  .\sim\run.ps1 -Tb tb_alu -Wave  # salva anche sim\build\tb_alu.ghw (GTKWave)
+  .\sim\run.ps1 -Tb tb_nome     # un solo testbench
+  .\sim\run.ps1 -Tb tb_nome -Wave  # salva anche sim\build\tb_nome.ghw (GTKWave)
 #>
 param(
   [string[]]$Tb,
@@ -18,9 +18,9 @@ $Build = Join-Path $PSScriptRoot 'build'
 New-Item -ItemType Directory -Force $Build | Out-Null
 
 # Ordine di compilazione: package prima, poi RTL, poi testbench.
-$Sources = Get-Content (Join-Path $PSScriptRoot 'sources.f') |
+$Sources = @(Get-Content (Join-Path $PSScriptRoot 'sources.f') |
   Where-Object { $_ -match '\S' -and $_ -notmatch '^\s*#' } |
-  ForEach-Object { Join-Path $Root $_.Trim() }
+  ForEach-Object { Join-Path $Root $_.Trim() })
 
 $GhdlOpts = @('--std=08', "--workdir=$Build")
 
@@ -33,8 +33,8 @@ Write-Host "== Analisi ($($Sources.Count) file)"
 if ($LASTEXITCODE -ne 0) { throw "Errore di analisi" }
 
 if (-not $Tb) {
-  $Tb = Get-ChildItem (Join-Path $Root 'tb') -Recurse -Filter 'tb_*.vhd' |
-    ForEach-Object { $_.BaseName }
+  $Tb = @(Get-ChildItem (Join-Path $Root 'tb') -Recurse -Filter 'tb_*.vhd' |
+    ForEach-Object { $_.BaseName })
 }
 
 $Failed = @()
