@@ -1,11 +1,11 @@
 <#
 .SYNOPSIS
-  Compila l'RTL con GHDL (VHDL-2008) e lancia i testbench self-checking.
+  Compiles the RTL with GHDL (VHDL-2008) and runs the self-checking testbenches.
 
 .EXAMPLE
-  .\sim\run.ps1                 # tutti i testbench
-  .\sim\run.ps1 -Tb tb_nome     # un solo testbench
-  .\sim\run.ps1 -Tb tb_nome -Wave  # salva anche sim\build\tb_nome.ghw (GTKWave)
+  .\sim\run.ps1                 # all testbenches
+  .\sim\run.ps1 -Tb tb_name     # a single testbench
+  .\sim\run.ps1 -Tb tb_name -Wave  # also dump sim\build\tb_name.ghw (GTKWave)
 #>
 param(
   [string[]]$Tb,
@@ -17,7 +17,7 @@ $Root  = Split-Path -Parent $PSScriptRoot
 $Build = Join-Path $PSScriptRoot 'build'
 New-Item -ItemType Directory -Force $Build | Out-Null
 
-# Ordine di compilazione: package prima, poi RTL, poi testbench.
+# Compilation order: packages first, then RTL, then testbenches.
 $Sources = @(Get-Content (Join-Path $PSScriptRoot 'sources.f') |
   Where-Object { $_ -match '\S' -and $_ -notmatch '^\s*#' } |
   ForEach-Object { Join-Path $Root $_.Trim() })
@@ -25,12 +25,12 @@ $Sources = @(Get-Content (Join-Path $PSScriptRoot 'sources.f') |
 $GhdlOpts = @('--std=08', "--workdir=$Build")
 
 if (-not (Get-Command ghdl -ErrorAction SilentlyContinue)) {
-  throw "ghdl non trovato nel PATH (installa con: winget install ghdl.ghdl.ucrt64.mcode)"
+  throw "ghdl not found in PATH (install with: winget install ghdl.ghdl.ucrt64.mcode)"
 }
 
-Write-Host "== Analisi ($($Sources.Count) file)"
+Write-Host "== Analysis ($($Sources.Count) files)"
 & ghdl -a @GhdlOpts @Sources
-if ($LASTEXITCODE -ne 0) { throw "Errore di analisi" }
+if ($LASTEXITCODE -ne 0) { throw "Analysis failed" }
 
 if (-not $Tb) {
   $Tb = @(Get-ChildItem (Join-Path $Root 'tb') -Recurse -Filter 'tb_*.vhd' |
@@ -48,7 +48,7 @@ foreach ($t in $Tb) {
 
 Write-Host ''
 if ($Failed.Count -gt 0) {
-  Write-Host "FALLITI: $($Failed -join ', ')" -ForegroundColor Red
+  Write-Host "FAILED: $($Failed -join ', ')" -ForegroundColor Red
   exit 1
 }
-Write-Host "Tutti i testbench passati ($($Tb.Count))." -ForegroundColor Green
+Write-Host "All testbenches passed ($($Tb.Count))." -ForegroundColor Green

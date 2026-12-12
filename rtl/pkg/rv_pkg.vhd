@@ -1,8 +1,8 @@
 --------------------------------------------------------------------------------
--- rv_pkg: costanti, tipi e codifiche dell'ISA RV32IM condivisi da tutto il core.
+-- rv_pkg: RV32IM ISA constants, types and encodings shared by the whole core.
 --
--- Riferimento: The RISC-V Instruction Set Manual, Volume I (Unprivileged ISA),
--- capitoli RV32I e "M" Standard Extension.
+-- Reference: The RISC-V Instruction Set Manual, Volume I (Unprivileged ISA),
+-- chapters "RV32I" and "M" Standard Extension.
 --------------------------------------------------------------------------------
 library ieee;
 use ieee.std_logic_1164.all;
@@ -10,9 +10,9 @@ use ieee.std_logic_1164.all;
 package rv_pkg is
 
   ------------------------------------------------------------------------------
-  -- Parametri generali
+  -- General parameters
   ------------------------------------------------------------------------------
-  constant XLEN      : natural := 32;  -- larghezza dei registri
+  constant XLEN      : natural := 32;  -- register width
   constant REG_COUNT : natural := 32;  -- x0..x31
   constant REG_ADDR_W: natural := 5;
 
@@ -25,7 +25,7 @@ package rv_pkg is
   constant ZERO_WORD : word_t := (others => '0');
 
   ------------------------------------------------------------------------------
-  -- Opcode principali (instr[6:0])
+  -- Major opcodes (instr[6:0])
   ------------------------------------------------------------------------------
   constant OPC_LUI    : opcode_t := "0110111";
   constant OPC_AUIPC  : opcode_t := "0010111";
@@ -35,7 +35,7 @@ package rv_pkg is
   constant OPC_LOAD   : opcode_t := "0000011";
   constant OPC_STORE  : opcode_t := "0100011";
   constant OPC_OP_IMM : opcode_t := "0010011";
-  constant OPC_OP     : opcode_t := "0110011";  -- anche RV32M (funct7 = 0000001)
+  constant OPC_OP     : opcode_t := "0110011";  -- also RV32M (funct7 = 0000001)
   constant OPC_FENCE  : opcode_t := "0001111";
   constant OPC_SYSTEM : opcode_t := "1110011";
 

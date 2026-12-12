@@ -1,5 +1,5 @@
-# Sorgenti in ordine di compilazione (percorsi relativi alla radice del repo).
-# Package
+# Sources in compilation order (paths relative to the repository root).
+# Packages
 rtl/pkg/rv_pkg.vhd
 # RTL
-# Testbench
+# Testbenches

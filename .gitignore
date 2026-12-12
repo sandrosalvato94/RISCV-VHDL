@@ -1,4 +1,4 @@
-# Output di simulazione
+# Simulation output
 sim/build/
 *.cf
 *.o
@@ -6,7 +6,7 @@ sim/build/
 *.vcd
 *.fst
 
-# Output della toolchain RISC-V
+# RISC-V toolchain output
 *.elf
 *.map
 *.dis
