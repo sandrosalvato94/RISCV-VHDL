@@ -6,8 +6,8 @@ un chip. È pensato per essere letto in autonomia, un capitolo alla volta: ogni
 capitolo termina con i link alle fonti originali per approfondire.
 
 Non serve leggerlo tutto subito. Per le prossime discussioni sono utili
-soprattutto i capitoli **1** (il flusso ASIC), **5** (RISC-V) e **6** (la
-pipeline).
+soprattutto i capitoli **1** (il flusso ASIC), **2.1–2.6** (guida pratica ai
+software), **5** (RISC-V) e **6** (la pipeline).
 
 ## Indice
 
@@ -124,6 +124,159 @@ Alcune note importanti:
 - OpenROAD e OpenLane **non girano direttamente su Windows**: si useranno
   tramite **WSL2** (un Linux Ubuntu dentro Windows) o **Docker**. Non serve
   installarli finché non arriviamo alla sintesi fisica.
+
+### 2.1 Guida pratica: i software che usiamo oggi
+
+Di tutta la catena, per ora servono solo questi programmi. Yosys, OpenROAD,
+OpenLane e la toolchain GNU RISC-V arriveranno più avanti.
+
+| Software | Versione provata | A cosa ci serve | Come si usa |
+|---|---|---|---|
+| **GHDL** | 6.0.0 | compilare e simulare il VHDL, controllare che sia sintetizzabile | script `sim/run.ps1` |
+| **GTKWave** | 3.3.100 | guardare le forme d'onda | finestra grafica |
+| **Quartus II Web Edition** | 13.0 SP1 | vedere lo schematico di un blocco | script `tools/quartus/rtl_view.ps1` |
+| **PowerShell** | 5.1 (inclusa in Windows) | lanciare gli script | terminale |
+| **Git** | 2.46 | versionare il progetto | terminale |
+
+Quale usare:
+
+| Voglio... | Uso |
+|---|---|
+| sapere se un blocco funziona | GHDL, con il suo testbench |
+| capire *perché* un test fallisce | GTKWave |
+| vedere com'è fatto un blocco | Quartus, RTL Viewer |
+
+Tutti i comandi si lanciano dalla **cartella principale del repository**.
+
+### 2.2 PowerShell: se gli script sono bloccati
+
+Windows può rifiutare gli script con il messaggio *"L'esecuzione di script è
+disabilitata nel sistema in uso"*. Non è un errore del progetto. Per sbloccarli
+solo nel terminale aperto:
+
+```powershell
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+```
+
+Chiudendo il terminale tutto torna come prima. Finché è attivo non c'è
+protezione per nessuno script: lanciare solo quelli di cui ci si fida.
+
+### 2.3 GHDL: la simulazione
+
+Installazione:
+
+```powershell
+winget install ghdl.ghdl.ucrt64.mcode
+```
+
+Uso, sempre tramite il nostro script:
+
+```powershell
+.\sim\run.ps1                      # tutti i testbench
+.\sim\run.ps1 -Tb tb_regs          # uno solo
+.\sim\run.ps1 -Tb tb_regs -Wave    # uno solo, salvando le forme d'onda
+```
+
+Lo script esegue tre passi:
+
+1. **analisi** (`ghdl -a`): compila i file nell'ordine di `sim/sources.f`;
+2. **elaborazione**: crea le istanze, le collega e applica i generic;
+3. **esecuzione**: fa girare il testbench (i passi 2 e 3 sono un solo comando,
+   `ghdl --elab-run`).
+
+Come leggere il risultato:
+
+- `tb_regs: PASS (...)`: tutti i controlli sono riusciti;
+- `FAIL ...`: riporta valore ottenuto e valore atteso; la simulazione si ferma
+  al primo errore.
+
+Un file nuovo va aggiunto a `sim/sources.f`, altrimenti non viene compilato.
+
+GHDL controlla anche se un blocco è sintetizzabile. Dopo aver lanciato
+`run.ps1` almeno una volta:
+
+```powershell
+ghdl --synth --std=08 --workdir=sim/build "-Psim/build" --work=base_lib reg_n
+```
+
+Se il blocco va bene stampa la netlist, altrimenti un errore (per esempio se ha
+dedotto un latch). Non è ancora una sintesi su celle reali: quella la farà Yosys.
+
+### 2.4 GTKWave: le forme d'onda
+
+Installazione: non è su winget. Si scarica `gtkwave-3.3.100-bin-win64.zip` da
+<https://sourceforge.net/projects/gtkwave/files/gtkwave-3.3.100-bin-win64/>, si
+estrae (per esempio in `$HOME\Tools\gtkwave`) e si aggiunge la cartella `bin` al
+PATH. I terminali già aperti vanno riavviati.
+
+```powershell
+.\sim\run.ps1 -Tb tb_regs -Wave
+gtkwave .\sim\build\tb_regs.ghw
+```
+
+All'apertura la vista è vuota: i segnali vanno scelti.
+
+1. Nel riquadro **SST** espandere `top` e cliccare sul testbench (`tb_regs`).
+2. Nel riquadro **Signals** sotto, **doppio clic** su un segnale per
+   aggiungerlo. I vettori (`d`, `q0`, `q1`) vanno prima selezionati nell'albero.
+3. Scrivere l'istante finale nel campo **To** (per esempio `60 ns`) e premere
+   Invio.
+4. Scegliere **Time → Zoom → Zoom Best Fit**.
+
+L'albero SST è la gerarchia del progetto, cioè chi contiene chi:
+
+```
+top
+└─ tb_regs        il testbench
+   ├─ u_reg1      componente: un'istanza di reg_n
+   ├─ u_reg0      componente: un'altra istanza di reg_n
+   ├─ q1          segnale: uscita di u_reg1
+   ├─ q0          segnale: uscita di u_reg0
+   └─ d           segnale: ingresso di entrambi
+```
+
+| Comando | Effetto |
+|---|---|
+| clic sulle onde | sposta il marker; i valori compaiono accanto ai nomi |
+| Ctrl e `+` / Ctrl e `-` | ingrandisce / rimpicciolisce |
+| File → Write Save File | salva i segnali scelti e lo zoom |
+
+Le variabili dei processi (come `exp0` in `tb_regs`) non sono segnali e non
+compaiono.
+
+### 2.5 Quartus: lo schematico
+
+Quartus è un software per FPGA: il nostro obiettivo resta un ASIC, lo usiamo
+**solo per vedere lo schema** dei blocchi. Lo script trova Quartus tramite la
+variabile `QUARTUS_ROOTDIR`, creata dal suo installer.
+
+```powershell
+.\tools\quartus\rtl_view.ps1 -Top reg_n -N 8     # entity e generic N
+```
+
+1. Quando Quartus si apre, scegliere **Tools → Netlist Viewers → RTL Viewer**.
+2. **Doppio clic** su un blocco verde per vederne l'interno.
+3. La freccia indietro nella barra riporta al livello superiore.
+
+Conviene usare un `N` piccolo: la struttura è la stessa e lo schema si legge
+meglio. Lo schema è quello **prima** dell'ottimizzazione, quindi rispecchia il
+VHDL e non le celle finali.
+
+Quartus ha primitive con nomi riservati (`DFF`, `AND2`, `OR2`, `INV`, ...): una
+nostra entity con lo stesso nome viene ignorata. Per questo abbiamo `ff_d` e le
+porte con prefisso `gate_`.
+
+### 2.6 Giro tipico di lavoro
+
+1. Scrivere il blocco in `rtl/` e il suo testbench in `tb/unit/`.
+2. Aggiungere entrambi i file a `sim/sources.f`.
+3. Lanciare `run.ps1 -Tb <nome>` e, se fallisce, guardare le forme d'onda.
+4. Controllare la sintetizzabilità con `ghdl --synth`.
+5. Guardare lo schema in Quartus.
+6. Rilanciare tutti i testbench prima del commit.
+
+Tutto ciò che viene generato finisce in `sim/build/`, che è esclusa da git: si
+può cancellare in qualsiasi momento.
 
 📖 *Approfondimenti*: documentazione di GHDL, Yosys, OpenROAD, OpenLane 2 (§10).
 
@@ -329,7 +482,7 @@ sbagliata" vanno annullate (**flush**).
   forwarding anche in ID (è la scelta che avevi fatto in MyDLX).
 - **Branch prediction**: si "indovina" in anticipo se il branch sarà preso e
   dove salterà (con una tabella chiamata **BTB**, *Branch Target Buffer*, e
-  contatori saturanti a 2 bit). Se la previsione è giusta non si perde nulla.
+  contatori saturanti, di solito a 2 bit; in MyDLX erano a 3). Se la previsione è giusta non si perde nulla.
 
 **Hazard strutturali**: due istruzioni vogliono la stessa risorsa nello stesso
 ciclo. Li evitiamo per costruzione con memorie istruzioni e dati separate
@@ -450,6 +603,10 @@ Rispetto al VHDL-93 visto in università, alcune comodità che useremo:
 
 ## 10. Bibliografia e link
 
+> Il repository è pubblico: i libri e gli altri materiali protetti da copyright
+> non vanno versionati. Le copie personali si possono tenere in `docs/private/`,
+> che è esclusa da git.
+
 ### Libri
 - D. A. Patterson, J. L. Hennessy, *Computer Organization and Design — RISC-V
   Edition*, Morgan Kaufmann. **Il riferimento principale** per ISA e pipeline
@@ -457,6 +614,10 @@ Rispetto al VHDL-93 visto in università, alcune comodità che useremo:
 - S. Harris, D. Harris, *Digital Design and Computer Architecture — RISC-V
   Edition*, Morgan Kaufmann. Ottimo per il collegamento tra RTL e processore
   (capitolo 7 sulla microarchitettura).
+  - Sito degli autori (slide, figure, codice HDL, laboratori, errata):
+    <https://pages.hmc.edu/harris/ddca/ddcarv.html>
+  - Pagina dell'editore:
+    <https://shop.elsevier.com/books/digital-design-and-computer-architecture/harris/9780128200643>
 - D. Patterson, A. Waterman, *The RISC-V Reader*. Breve guida all'ISA.
 - N. Weste, D. Harris, *CMOS VLSI Design*, Pearson. Per il flusso ASIC e il
   progetto fisico.
@@ -464,12 +625,14 @@ Rispetto al VHDL-93 visto in università, alcune comodità che useremo:
 ### RISC-V
 - Specifiche ufficiali: <https://riscv.org/specifications/ratified/>
   (Volume I, *Unprivileged ISA*)
+- Le stesse specifiche, consultabili online: <https://docs.riscv.org/reference/home/index.html>
 - Suite di test di conformità: <https://github.com/riscv-non-isa/riscv-arch-test>
 - Toolchain GNU precompilata (xPack): <https://xpack-dev-tools.github.io/riscv-none-elf-gcc-xpack/>
 
 ### Simulazione e sintesi
 - GHDL: <https://ghdl.github.io/ghdl/>
 - GTKWave: <https://gtkwave.github.io/gtkwave/>
+- Quartus II 13.0 SP1: schematici tramite RTL Viewer (§2.5)
 - Yosys: <https://yosyshq.net/yosys/>
 - Plugin GHDL per Yosys: <https://github.com/ghdl/ghdl-yosys-plugin>
 
@@ -496,12 +659,18 @@ Rispetto al VHDL-93 visto in università, alcune comodità che useremo:
 |---|---|
 | ISA | RISC-V RV32IM |
 | Microarchitettura | pipeline in-order a 5 stadi con forwarding e hazard detection |
+| ↳ riferimento | Harris & Harris, RISC-V Edition, cap. 7 (adattato alle memorie sincrone) |
+| ↳ branch | risolti in EX, non in ID come in MyDLX |
+| ↳ register file | un solo fronte di clock, con bypass interno WB → ID |
+| ↳ indirizzo DMEM | inviato a fine EX, dato disponibile in MEM |
+| Branch prediction | BTB come in MyDLX: 32 entry, completamente associativo, sostituzione FIFO, contatori saturanti; aggiunto dopo il forwarding e l'unità M |
+| Cache | L1 istruzioni e L1 dati separate (non presenti in MyDLX), aggiunte dopo il BTB |
 | Linguaggio | VHDL-2008 (solo costrutti sintetizzabili da `ghdl --synth`) |
 | Simulazione | GHDL + GTKWave |
 | Programmi di test | toolchain GNU RISC-V → ELF → `.hex` |
 | Flusso | ASIC con soli strumenti open source |
 | Stile RTL | misto: comportamentale di default, strutturale per i blocchi scelti |
-| Memorie | lettura sincrona, fuori dal core |
+| Memorie | lettura sincrona, fuori dal core; interfaccia `valid`/`ready` fin dalla prima versione |
 | Workflow git | GitFlow locale (`main`, `develop`, `feature/*`, `release/*`, `hotfix/*`), merge `--no-ff`, niente PR |
 | Lingua | commit, codice e documentazione tecnica in inglese; questa guida in italiano |
 | Libreria di porte (`gates_lib`) | una entity per operatore N ingressi → 1 uscita (AND, OR, XOR, NAND, NOR, XNOR) |
@@ -509,16 +678,18 @@ Rispetto al VHDL-93 visto in università, alcune comodità che useremo:
 | ↳ NAND/NOR/XNOR | piramide AND/OR/XOR + NOT finale |
 | ↳ organizzazione | libreria VHDL separata `gates_lib` in `rtl/lib/gates/` |
 | ↳ verifica | testbench esaustivo (tutte le 2^N combinazioni, N = 1..12) |
+| Libreria di componenti base (`base_lib`) | flip-flop, registri, multiplexer e sommatori in `rtl/lib/base/`, strutturali sopra `gates_lib` |
+| Reset | asincrono attivo basso, con rilascio sincronizzato da `rst_sync`; mai pilotato da logica combinatoria |
+| Enable e clear dei registri | sincroni, dentro `ff_d`; il clear ha priorità (enable = stall, clear = flush); niente clock gating scritto a mano |
 
 ### Aperte (le discutiamo una alla volta)
 
 - Obiettivo finale: GDS per studio, oppure tapeout reale?
 - PDK: sky130, IHP SG13G2 o gf180mcu?
 - Frequenza di clock obiettivo
-- Dove si risolvono i branch (ID o EX) e quando introdurre la branch prediction
+- BTB: contatori a 2 o 3 bit; quali salti inserire (`JAL`, `JALR`)
+- Cache: dimensione, linea, associatività, politica di scrittura (proposta in `architecture.md`)
 - Organizzazione dei segnali di controllo lungo la pipeline
-- Register file: lettura e scrittura nello stesso ciclo
 - Moltiplicatore e divisore: struttura e numero di cicli
-- Reset: sincrono o asincrono, attivo alto o basso
 - Quali blocchi descrivere in stile strutturale
 - Gestione di `ECALL`, `EBREAK` ed eccezioni

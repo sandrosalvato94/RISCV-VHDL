@@ -14,8 +14,23 @@ gates_lib rtl/lib/gates/nand_n.vhd
 gates_lib rtl/lib/gates/nor_n.vhd
 gates_lib rtl/lib/gates/xnor_n.vhd
 
+# base_lib: flip-flops, multiplexers, adders (uses gates_lib)
+base_lib rtl/lib/base/mux2.vhd
+base_lib rtl/lib/base/mux2_n.vhd
+base_lib rtl/lib/base/mux_n.vhd
+base_lib rtl/lib/base/ff_d.vhd
+base_lib rtl/lib/base/reg_n.vhd
+base_lib rtl/lib/base/rst_sync.vhd
+base_lib rtl/lib/base/half_adder.vhd
+base_lib rtl/lib/base/full_adder.vhd
+base_lib rtl/lib/base/rca_n.vhd
+
 # Core packages
 work rtl/pkg/rv_pkg.vhd
 
 # Testbenches
 work tb/unit/tb_gates_n.vhd
+work tb/unit/tb_muxes.vhd
+work tb/unit/tb_regs.vhd
+work tb/unit/tb_rst_sync.vhd
+work tb/unit/tb_adders.vhd
