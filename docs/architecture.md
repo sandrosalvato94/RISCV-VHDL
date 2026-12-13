@@ -105,7 +105,7 @@ the pipeline.
 ## Development order *(proposed)*
 
 1. `rv_pkg` (ISA constants) — draft, to be reviewed
-   - `base_lib` (flip-flops, muxes, adders) — done
+   - `base_lib` (flip-flops, muxes, decoder, equality comparator, adders) — done
 2. ALU — to be redesigned together
 3. Register file 32×32 (x0 hard-wired to zero, 2 read + 1 write ports)
 4. Immediate generator (I, S, B, U, J formats)

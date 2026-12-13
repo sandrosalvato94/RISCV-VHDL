@@ -678,7 +678,7 @@ Rispetto al VHDL-93 visto in università, alcune comodità che useremo:
 | ↳ NAND/NOR/XNOR | piramide AND/OR/XOR + NOT finale |
 | ↳ organizzazione | libreria VHDL separata `gates_lib` in `rtl/lib/gates/` |
 | ↳ verifica | testbench esaustivo (tutte le 2^N combinazioni, N = 1..12) |
-| Libreria di componenti base (`base_lib`) | flip-flop, registri, multiplexer e sommatori in `rtl/lib/base/`, strutturali sopra `gates_lib` |
+| Libreria di componenti base (`base_lib`) | flip-flop, registri, multiplexer, decoder, comparatore di uguaglianza e sommatori in `rtl/lib/base/`, strutturali sopra `gates_lib` |
 | Reset | asincrono attivo basso, con rilascio sincronizzato da `rst_sync`; mai pilotato da logica combinatoria |
 | Enable e clear dei registri | sincroni, dentro `ff_d`; il clear ha priorità (enable = stall, clear = flush); niente clock gating scritto a mano |
 

@@ -14,7 +14,7 @@ prediction, but with the RISC-V ISA, modern VHDL and automated tests.
 | Block                          | Status        |
 |--------------------------------|---------------|
 | `gates_lib` (N-input logic gates) | ✅ done + exhaustive testbench |
-| `base_lib` (flip-flops, muxes, adders) | ✅ done + testbenches |
+| `base_lib` (flip-flops, muxes, decoder, comparator, adders) | ✅ done + testbenches |
 | `rv_pkg` (ISA constants)       | 📝 draft      |
 | ALU                            | ⏳ to be redesigned |
 | Register file                  | ⏳            |
@@ -108,6 +108,8 @@ Basic components built structurally on top of `gates_lib`, in `rtl/lib/base/`:
 | `rst_sync` | Reset synchronizer: asynchronous assertion, synchronous release |
 | `mux2`, `mux2_n` | 2-to-1 multiplexer, 1 bit and N bits |
 | `mux_n` | M-to-1 multiplexer of N-bit words (pyramid of `mux2_n`) |
+| `decoder_n` | N-to-2^N one-hot decoder with enable |
+| `eq_n` | N-bit equality comparator |
 | `half_adder`, `full_adder` | 1-bit adders |
 | `rca_n` | N-bit ripple-carry adder with carry in and carry out |
 
