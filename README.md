@@ -14,6 +14,7 @@ prediction, but with the RISC-V ISA, modern VHDL and automated tests.
 | Block                          | Status        |
 |--------------------------------|---------------|
 | `gates_lib` (N-input logic gates) | ✅ done + exhaustive testbench |
+| `base_lib` (flip-flops, muxes, adders) | ✅ done + testbenches |
 | `rv_pkg` (ISA constants)       | 📝 draft      |
 | ALU                            | ⏳ to be redesigned |
 | Register file                  | ⏳            |
@@ -23,7 +24,8 @@ prediction, but with the RISC-V ISA, modern VHDL and automated tests.
 | 5-stage pipeline               | ⏳            |
 | Forwarding + hazard detection  | ⏳            |
 | M unit (mul/div)               | ⏳            |
-| Branch prediction              | ⏳            |
+| Branch prediction (BTB)        | ⏳            |
+| L1 caches (instruction + data) | ⏳            |
 
 Getting started: [docs/guida.md](docs/guida.md) (in Italian) is the reference
 guide to the concepts, tools and design decisions of the project.
@@ -32,7 +34,7 @@ Roadmap: [docs/architecture.md](docs/architecture.md).
 ## Repository layout
 
 ```
-rtl/lib/     reusable building-block libraries (rtl/lib/gates -> VHDL library gates_lib)
+rtl/lib/     reusable building-block libraries (gates -> gates_lib, base -> base_lib)
 rtl/pkg/     shared packages (ISA constants, types)
 rtl/core/    core blocks (pipeline stages and their sub-blocks)
 rtl/mem/     instruction/data memory models for simulation
@@ -94,6 +96,24 @@ pyramid followed by an inverter. Leaf primitives: `gate_and2`, `gate_or2`,
 `gate_xor2`, `gate_inv` (the `gate_` prefix avoids clashes with vendor
 primitive names such as Quartus `AND2`, `OR2`, `INV`).
 Use it with `library gates_lib;` and `entity gates_lib.and_n generic map (N => ...)`.
+
+## base_lib
+
+Basic components built structurally on top of `gates_lib`, in `rtl/lib/base/`:
+
+| Entity | Function |
+|---|---|
+| `ff_d` | D flip-flop: asynchronous active-low reset, synchronous clear, enable, generic `RST_VAL` |
+| `reg_n` | N-bit register made of `ff_d` (`en_i = 0` stalls, `clr_i = 1` flushes) |
+| `rst_sync` | Reset synchronizer: asynchronous assertion, synchronous release |
+| `mux2`, `mux2_n` | 2-to-1 multiplexer, 1 bit and N bits |
+| `mux_n` | M-to-1 multiplexer of N-bit words (pyramid of `mux2_n`) |
+| `half_adder`, `full_adder` | 1-bit adders |
+| `rca_n` | N-bit ripple-carry adder with carry in and carry out |
+
+`ff_d` is the only behavioral entity: clock edge and reset style are decided there
+(it is not called `dff` because that is a Quartus primitive name).
+Its reset must never be driven by combinational logic: use the synchronous clear.
 
 ## Development workflow
 
